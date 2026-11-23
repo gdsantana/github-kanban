@@ -1,0 +1,41 @@
+{
+  "name": "github-kanban",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "test": "vitest run",
+    "preview": "vite preview"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gdsantana/github-kanban.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/gdsantana/github-kanban/issues"
+  },
+  "homepage": "https://github.com/gdsantana/github-kanban#readme",
+  "dependencies": {
+    "@fontsource/geist": "5.3.0",
+    "primevue": "4.5.5",
+    "vue": "3.5.46",
+    "vue-draggable-plus": "0.6.1",
+    "vue-router": "5.5.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.6",
+    "@vitejs/plugin-vue": "6.0.11",
+    "jsdom": "31.0.1",
+    "typescript": "6.0.3",
+    "vite": "8.3.8",
+    "vitest": "5.1.1",
+    "vue-tsc": "3.3.14"
+  },
+  "private": true
+}
