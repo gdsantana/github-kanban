@@ -4,6 +4,7 @@ import { MagnifyingGlassIcon, MixerHorizontalIcon } from '@radix-ui/react-icons'
 import { useStore } from '../store/createStore'
 import { includes, preferences, repoColor, scopeOf, toggleRepo, type View } from '../store/preferences'
 import { workspace } from '../store/workspace'
+import { focusWithoutKeyboard } from './media'
 
 const names: Record<View, string> = { board: 'no quadro', issues: 'nas issues', pulls: 'nos pull requests' }
 
@@ -19,7 +20,7 @@ export function ProjectList({ view }: { view: View }) {
   return (
     <div className="projects">
       {view === 'pulls' && <Text as="label" size="2" className="follow"><Switch size="1" checked={follows} onCheckedChange={checked => preferences.set({ pulls: checked ? null : { ...prefs.issues } })} />Mesmos projetos das issues</Text>}
-      <Flex gap="2" align="center">
+      <Flex gap="2" align="center" className="project-tools">
         <TextField.Root size="1" className="grow" value={text} onChange={event => setText(event.target.value)} placeholder="Buscar projeto" aria-label="Buscar projeto"><TextField.Slot><MagnifyingGlassIcon /></TextField.Slot></TextField.Root>
         <Button size="1" variant="soft" color="gray" disabled={follows} onClick={() => preferences.set({ [view]: { base: 'all', except: [] } })}>Todos</Button>
         <Button size="1" variant="soft" color="gray" disabled={follows} onClick={() => preferences.set({ [view]: { base: 'none', except: [] } })}>Nenhum</Button>
@@ -42,8 +43,8 @@ export function ProjectList({ view }: { view: View }) {
 export function ProjectsButton({ view, className }: { view: View; className?: string }) {
   return (
     <Popover.Root>
-      <Popover.Trigger><Button variant="soft" color="gray" className={className}><MixerHorizontalIcon />Projetos</Button></Popover.Trigger>
-      <Popover.Content width="340px" size="2" align="end"><ProjectList view={view} /></Popover.Content>
+      <Popover.Trigger><Button variant="soft" color="gray" className={`projects-button ${className ?? ''}`}><MixerHorizontalIcon /><span className="wide-label">Projetos</span></Button></Popover.Trigger>
+      <Popover.Content width="340px" size="2" align="end" className="projects-popover" onOpenAutoFocus={focusWithoutKeyboard}><ProjectList view={view} /></Popover.Content>
     </Popover.Root>
   )
 }

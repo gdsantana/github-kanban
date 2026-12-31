@@ -1,4 +1,4 @@
-import type { Issue, Pull, PullRef, WorkflowLabel } from './model'
+import type { Checks, Issue, Pull, PullRef, WorkflowLabel } from './model'
 
 export const columns = ['backlog', 'ready', 'in-progress', 'in-review', 'done'] as const
 export type Status = typeof columns[number]
@@ -43,4 +43,19 @@ export function planMove(issue: Issue, target: Status): Move {
 /** GitHub closes linked issues only for merges into the default branch. */
 export function issuesClosedByMerge(pull: Pull, defaultBranch: string | undefined) {
   return pull.base === defaultBranch ? pull.issues.filter(issue => issue.state === 'OPEN') : []
+}
+
+export type PullTurn = 'blocked' | 'ready' | 'waiting'
+
+export function pullTurn(pull: Pick<Pull, 'isDraft' | 'review'>, checks: Checks | undefined): PullTurn {
+  // The author is still working on a draft.
+  if (pull.isDraft) return 'waiting'
+  if (pull.review === 'CHANGES_REQUESTED') return 'blocked'
+  if (!checks) return 'waiting'
+  const { mergeable, ci, mergeState } = checks
+  if (mergeable === 'CONFLICTING' || ci === 'FAILURE' || ci === 'ERROR') return 'blocked'
+  if (mergeable !== 'MERGEABLE' || (ci !== 'SUCCESS' && ci !== null)) return 'waiting'
+  if (pull.review !== 'APPROVED' && pull.review !== null) return 'waiting'
+  // GitHub can refuse a merge even without conflicts, or not know yet: only the states it accepts count.
+  return ['CLEAN', 'UNSTABLE', 'HAS_HOOKS'].includes(mergeState) ? 'ready' : 'waiting'
 }

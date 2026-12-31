@@ -9,13 +9,14 @@ import { createIssue, createLabels, linkPull, markReadyAndMerge, mergePull, miss
 import { byUpdate, matchesText } from './format'
 import { IssueIcon, PullIcon } from './icons'
 import { ChecksBadge, LinkedPull, LinkToggle, RepoName, useChecks } from './items'
+import { focusWithoutKeyboard, phone, touch, useMedia } from './media'
 import { closeDialog, openDialog, openMerge, ui, useUI, type Dialog as DialogState } from './state'
 
 const methodNames: Record<MergeMethod, string> = { SQUASH: 'Squash', MERGE: 'Merge commit', REBASE: 'Rebase' }
 const methodHelp: Record<MergeMethod, string> = { SQUASH: 'Junta os commits da branch em um só.', MERGE: 'Mantém os commits e cria um commit de merge.', REBASE: 'Aplica os commits um a um, sem commit de merge.' }
 
 function Actions({ children }: { children: React.ReactNode }) {
-  return <Flex gap="3" mt="5" justify="end"><Dialog.Close><Button variant="soft" color="gray">Cancelar</Button></Dialog.Close>{children}</Flex>
+  return <Flex gap="3" mt="5" justify="end" className="actions"><Dialog.Close><Button variant="soft" color="gray">Cancelar</Button></Dialog.Close>{children}</Flex>
 }
 function Warning({ color = 'amber', children }: { color?: 'amber' | 'red'; children: React.ReactNode }) {
   return <Callout.Root size="1" color={color} mt="4"><Callout.Icon><ExclamationTriangleIcon /></Callout.Icon><Callout.Text>{children}</Callout.Text></Callout.Root>
@@ -40,9 +41,9 @@ function MergeDialog({ pull, head }: { pull: Pull; head: string }) {
     <form onSubmit={submit}>
       <Dialog.Title>Merge do PR #{pull.number}</Dialog.Title>
       <Dialog.Description size="2">{pull.title}</Dialog.Description>
-      <Flex align="center" gap="2" mt="3" wrap="wrap"><RepoName repo={pull.repo} /><Text size="1" color="gray"><code>{pull.head}</code> em <code>{pull.base}</code></Text><ChecksBadge checks={checks} /></Flex>
+      <Flex align="center" gap="2" mt="3" wrap="wrap"><RepoName repo={pull.repo} /><Text size="1" color="gray" className="refs"><code>{pull.head}</code> em <code>{pull.base}</code></Text><ChecksBadge checks={checks} /></Flex>
       <Flex direction="column" gap="2" mt="4">
-        <SegmentedControl.Root value={method} onValueChange={value => setMethod(value as MergeMethod)} aria-label="Método de merge">{methods.map(item => <SegmentedControl.Item key={item} value={item}>{methodNames[item]}</SegmentedControl.Item>)}</SegmentedControl.Root>
+        <SegmentedControl.Root className="methods" value={method} onValueChange={value => setMethod(value as MergeMethod)} aria-label="Método de merge">{methods.map(item => <SegmentedControl.Item key={item} value={item}>{methodNames[item]}</SegmentedControl.Item>)}</SegmentedControl.Root>
         <Text size="1" color="gray">{methodHelp[method]}</Text>
       </Flex>
       {closes.length > 0 && <Text as="p" size="2" mt="4">Também fecha {closes.map(issue => `#${issue.number} ${issue.title}`).join(', ')}.</Text>}
@@ -111,6 +112,8 @@ function NewIssueDialog({ draft }: { draft?: { repoId: string; title: string; bo
   const allRepos = useStore(workspace, state => state.data.repos), prefs = useStore(preferences, state => state)
   const repos = allRepos.filter(repo => repo.hasIssues)
   const preferred = repos.find(repo => repo.name === prefs.boardRepo) ?? repos.find(repo => includes(prefs.board, repo.name)) ?? repos[0]
+  // On touch screens, focus would open the keyboard over the form.
+  const isTouch = useMedia(touch)
   // Chosen once, by id: a sync that reorders, renames or removes repositories must not send the text to another one.
   const [chosen, setRepo] = useState(draft?.repoId ?? preferred?.id ?? ''), [title, setTitle] = useState(draft?.title ?? ''), [body, setBody] = useState(draft?.body ?? '')
   const repo = repos.find(item => item.id === chosen)
@@ -128,7 +131,7 @@ function NewIssueDialog({ draft }: { draft?: { repoId: string; title: string; bo
         <label><Text as="div" size="2" mb="1">Repositório</Text>
           <Select.Root value={repo?.id ?? ''} onValueChange={setRepo}><Select.Trigger style={{ width: '100%' }} placeholder="Escolha um repositório" /><Select.Content position="popper">{repos.map(item => <Select.Item key={item.id} value={item.id}>{item.name}</Select.Item>)}</Select.Content></Select.Root>
         </label>
-        <label><Text as="div" size="2" mb="1">Título</Text><TextField.Root autoFocus required maxLength={256} value={title} onChange={event => setTitle(event.target.value)} /></label>
+        <label><Text as="div" size="2" mb="1">Título</Text><TextField.Root autoFocus={!isTouch} required maxLength={256} value={title} onChange={event => setTitle(event.target.value)} /></label>
         <label><Text as="div" size="2" mb="1">Descrição</Text><TextArea rows={6} value={body} onChange={event => setBody(event.target.value)} /></label>
       </Flex>
       <Actions><Button type="submit" disabled={!repo || !title.trim()}>Criar issue</Button></Actions>
@@ -171,6 +174,7 @@ function Content({ dialog }: { dialog: DialogState }) {
 const Gone = () => <><Dialog.Title>Item indisponível</Dialog.Title><Dialog.Description size="2">Ele foi movido ou apagado no GitHub.</Dialog.Description><Actions>{null}</Actions></>
 
 export function Dialogs() {
-  const dialog = useUI(state => state.dialog)
-  return <Dialog.Root open={dialog !== null} onOpenChange={open => { if (!open) closeDialog() }}><Dialog.Content maxWidth="520px" size="3">{dialog && <Content dialog={dialog} />}</Dialog.Content></Dialog.Root>
+  // At the top on phones, where the keyboard covers the lower half.
+  const dialog = useUI(state => state.dialog), align = useMedia(phone) ? 'start' : 'center'
+  return <Dialog.Root open={dialog !== null} onOpenChange={open => { if (!open) closeDialog() }}><Dialog.Content maxWidth="520px" size="3" align={align} onOpenAutoFocus={focusWithoutKeyboard}>{dialog && <Content dialog={dialog} />}</Dialog.Content></Dialog.Root>
 }

@@ -7,11 +7,12 @@ import { preferences, repoColor } from '../store/preferences'
 import { closeIssue, closePull, reopenIssue, setDraft, unlinkPull, workspace } from '../store/workspace'
 import { shortName } from './format'
 import { PullIcon } from './icons'
+import { touch, useMedia } from './media'
 import { openDialog, openMerge, requestMove } from './state'
 
 export function RepoName({ repo }: { repo: string }) {
   const color = useStore(preferences, state => repoColor(state, repo))
-  return <span className="repo-name" title={repo}><span className="repo-dot" style={{ background: color }} />{shortName(repo)}</span>
+  return <span className="repo-name" title={repo}><span className="repo-dot" style={{ background: color }} /><span>{shortName(repo)}</span></span>
 }
 
 export function Labels({ labels }: { labels: Label[] }) {
@@ -19,8 +20,11 @@ export function Labels({ labels }: { labels: Label[] }) {
   return shown.map(label => <span key={label.id || label.name} className="label" style={{ '--label': `#${label.color}` } as React.CSSProperties}>{label.name}</span>)
 }
 
+/** A mouse reads the title of a linked item by resting on it; a finger needs it on the screen. */
+export const LinkedTitle = ({ children }: { children: string }) => <span className="touch-only linked-title">{children}</span>
+
 export function LinkedPull({ pull }: { pull: PullRef }) {
-  return <a className="linked" href={pull.url} target="_blank" rel="noopener noreferrer" title={pull.title}><PullIcon state={pull.state} isDraft={pull.isDraft} />#{pull.number}</a>
+  return <a className="linked" href={pull.url} target="_blank" rel="noopener noreferrer" title={pull.title}><PullIcon state={pull.state} isDraft={pull.isDraft} />#{pull.number}<LinkedTitle>{pull.title}</LinkedTitle></a>
 }
 
 /** The checks of a PR, once they are about its last commit. */
@@ -40,17 +44,22 @@ function MenuButton({ label }: { label: string }) {
 }
 const External = ({ url }: { url: string }) => <DropdownMenu.Item asChild><a href={url} target="_blank" rel="noopener noreferrer">Abrir no GitHub<ExternalLinkIcon className="menu-end" /></a></DropdownMenu.Item>
 
+/** A submenu needs room beside the menu and a steady pointer, so touch screens list the columns in place. */
+function MoveItems({ issue }: { issue: Issue }) {
+  const flat = useMedia(touch), status = resolveStatus(issue)
+  const items = columns.filter(column => column !== status).map(column => <DropdownMenu.Item key={column} onSelect={() => requestMove(issue, column)}>{titles[column]}</DropdownMenu.Item>)
+  if (flat) return <DropdownMenu.Group aria-label="Mover para"><DropdownMenu.Label>Mover para</DropdownMenu.Label>{items}<DropdownMenu.Separator /></DropdownMenu.Group>
+  return <DropdownMenu.Sub><DropdownMenu.SubTrigger>Mover para</DropdownMenu.SubTrigger><DropdownMenu.SubContent>{items}</DropdownMenu.SubContent></DropdownMenu.Sub>
+}
+
 export function IssueMenu({ issue }: { issue: Issue }) {
   const pulls = useStore(workspace, state => state.data.pulls)
-  const status = resolveStatus(issue), open = issue.pulls.filter(pull => pull.state === 'OPEN')
+  const open = issue.pulls.filter(pull => pull.state === 'OPEN')
   return (
     <DropdownMenu.Root>
       <MenuButton label={`Ações da issue #${issue.number}`} />
       <DropdownMenu.Content align="end" size="1">
-        <DropdownMenu.Sub>
-          <DropdownMenu.SubTrigger>Mover para</DropdownMenu.SubTrigger>
-          <DropdownMenu.SubContent>{columns.filter(column => column !== status).map(column => <DropdownMenu.Item key={column} onSelect={() => requestMove(issue, column)}>{titles[column]}</DropdownMenu.Item>)}</DropdownMenu.SubContent>
-        </DropdownMenu.Sub>
+        <MoveItems issue={issue} />
         {issue.state === 'OPEN' && <DropdownMenu.Item onSelect={() => openDialog({ type: 'link-issue', issueId: issue.id })}>Vincular PR…</DropdownMenu.Item>}
         {open.filter(pull => pulls[pull.id]).map(pull => <DropdownMenu.Item key={pull.id} onSelect={() => openMerge(pull.id)}>Fazer merge do #{pull.number}…</DropdownMenu.Item>)}
         <DropdownMenu.Separator />
