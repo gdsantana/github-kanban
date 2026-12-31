@@ -1,3 +1,5 @@
 node_modules/
 dist/
 *.local
+#Paths added by Azion CLI
+.edge/

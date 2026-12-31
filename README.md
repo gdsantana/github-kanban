@@ -23,6 +23,12 @@ npm run preview
 
 Publique `dist/` em qualquer host HTTPS. `base: './'` e as rotas com hash permitem subdiretórios e dispensam fallback SPA. Não há variáveis de ambiente nem credenciais no build.
 
+O site está na Azion: https://guilherme-santana-guilherme-santana-rhxjxoiq.azion.run. Para publicar uma nova versão, com o Azion CLI conectado à conta:
+
+```sh
+azion deploy --local
+```
+
 ## Conectar
 
 Crie um PAT fine-grained pelo link da página inicial, que já preenche as permissões:
