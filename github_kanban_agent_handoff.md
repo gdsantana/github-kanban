@@ -1,5 +1,7 @@
 # GitHub Kanban — Handoff de implementação
 
+> **Histórico:** especificação da versão 1. A versão 2 trocou a stack (React + Radix Themes), a persistência e as permissões, e passou a fazer merge. O estado atual está no `README.md`.
+
 > **Objetivo:** construir uma aplicação web gratuita, estática e 100% client-side para visualizar e gerenciar issues de vários repositórios GitHub em **um único Kanban**, com cores por repositório, filtros e sincronização direta com o GitHub.
 >
 > **Público inicial:** uso pessoal; arquitetura simples e apta a ser publicada como projeto open-source.

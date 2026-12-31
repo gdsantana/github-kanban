@@ -1,0 +1,107 @@
+/* Radix Themes with the Aurora Fjord colors and the fonts of gdsantana.dev. */
+@font-face { font-family: 'JetBrains Mono'; src: url('../assets/fonts/JetBrainsMono-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'JetBrains Mono'; src: url('../assets/fonts/JetBrainsMono-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Liberation Mono'; src: url('../assets/fonts/LiberationMono-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Liberation Mono'; src: url('../assets/fonts/LiberationMono-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+
+/* On the root, so that menus and dialogs rendered outside of the page get the colors too.
+   The portfolio has no danger color; this one was added. */
+:root {
+  --p-page: #05080f; --p-inset: #03050a; --p-surface: #0b1322; --p-raised: #101b30; --p-rule: #1e3050;
+  --p-ink: #eef3ff; --p-muted: #a9bad9;
+  --p-accent: #7cf0a0; --p-secondary: #7fe6d6; --p-violet: #c48ae4; --p-warm: #ffd27c; --p-info: #9fc9cf; --p-success: #3ccb73; --p-danger: #ff7a85;
+}
+
+.radix-themes.radix-themes {
+  --default-font-family: 'Liberation Mono', ui-monospace, monospace;
+  --heading-font-family: 'JetBrains Mono', ui-monospace, monospace;
+  --code-font-family: 'JetBrains Mono', ui-monospace, monospace;
+  --font-weight-light: 400;
+  --font-weight-medium: 400;
+  --font-weight-bold: 700;
+  --default-letter-spacing: 0em;
+  --letter-spacing-1: 0em; --letter-spacing-2: 0em; --letter-spacing-3: 0em; --letter-spacing-4: 0em;
+  --letter-spacing-5: 0em; --letter-spacing-6: 0em; --letter-spacing-7: 0em; --letter-spacing-8: 0em;
+
+  --gray-1: var(--p-page);
+  --gray-2: var(--p-surface);
+  --gray-3: var(--p-raised);
+  --gray-4: color-mix(in oklab, var(--p-raised), var(--p-muted) 10%);
+  --gray-5: color-mix(in oklab, var(--p-raised), var(--p-muted) 18%);
+  --gray-6: color-mix(in oklab, var(--p-rule), var(--p-muted) 18%);
+  --gray-7: color-mix(in oklab, var(--p-rule), var(--p-muted) 34%);
+  --gray-8: color-mix(in oklab, var(--p-rule), var(--p-muted) 54%);
+  --gray-9: color-mix(in oklab, var(--p-page), var(--p-muted) 74%);
+  --gray-10: color-mix(in oklab, var(--p-page), var(--p-muted) 86%);
+  --gray-11: var(--p-muted);
+  --gray-12: var(--p-ink);
+  --gray-a1: color-mix(in oklab, var(--p-ink) 2%, transparent);
+  --gray-a2: color-mix(in oklab, var(--p-ink) 4%, transparent);
+  --gray-a3: color-mix(in oklab, var(--p-ink) 7%, transparent);
+  --gray-a4: color-mix(in oklab, var(--p-ink) 10%, transparent);
+  --gray-a5: color-mix(in oklab, var(--p-ink) 13%, transparent);
+  --gray-a6: color-mix(in oklab, var(--p-ink) 17%, transparent);
+  --gray-a7: color-mix(in oklab, var(--p-ink) 24%, transparent);
+  --gray-a8: color-mix(in oklab, var(--p-ink) 38%, transparent);
+  --gray-a9: color-mix(in oklab, var(--p-ink) 48%, transparent);
+  --gray-a10: color-mix(in oklab, var(--p-ink) 54%, transparent);
+  --gray-a11: var(--p-muted);
+  --gray-a12: var(--p-ink);
+  --gray-contrast: var(--p-page);
+  --gray-surface: color-mix(in oklab, var(--p-surface) 60%, transparent);
+  --gray-indicator: var(--gray-9);
+  --gray-track: var(--gray-9);
+
+  --color-background: var(--p-page);
+  --color-panel-solid: var(--p-surface);
+  --color-panel-translucent: var(--p-surface);
+  --color-surface: var(--p-inset);
+  --color-overlay: color-mix(in oklab, var(--p-inset) 78%, transparent);
+}
+
+/* Radix color names carry the roles of the palette; every scale is made from one color. */
+.radix-themes [data-accent-color='pink'], .radix-themes[data-accent-color='pink'] { --tone: var(--p-accent); }
+.radix-themes [data-accent-color='cyan'] { --tone: var(--p-secondary); }
+.radix-themes [data-accent-color='violet'] { --tone: var(--p-violet); }
+.radix-themes [data-accent-color='amber'] { --tone: var(--p-warm); }
+.radix-themes [data-accent-color='sky'] { --tone: var(--p-info); }
+.radix-themes [data-accent-color='green'] { --tone: var(--p-success); }
+.radix-themes [data-accent-color='red'] { --tone: var(--p-danger); }
+.radix-themes [data-accent-color='gray'] { --tone: var(--p-muted); }
+
+.radix-themes[data-accent-color='pink'],
+.radix-themes [data-accent-color]:not([data-accent-color='']) {
+  --accent-1: color-mix(in oklab, var(--p-page), var(--tone) 3%);
+  --accent-2: color-mix(in oklab, var(--p-page), var(--tone) 6%);
+  --accent-3: color-mix(in oklab, var(--p-page), var(--tone) 12%);
+  --accent-4: color-mix(in oklab, var(--p-page), var(--tone) 17%);
+  --accent-5: color-mix(in oklab, var(--p-page), var(--tone) 22%);
+  --accent-6: color-mix(in oklab, var(--p-page), var(--tone) 29%);
+  --accent-7: color-mix(in oklab, var(--p-page), var(--tone) 38%);
+  --accent-8: color-mix(in oklab, var(--p-page), var(--tone) 54%);
+  --accent-9: var(--tone);
+  --accent-10: color-mix(in oklab, var(--tone), var(--p-ink) 14%);
+  --accent-11: var(--tone);
+  --accent-12: color-mix(in oklab, var(--p-ink), var(--tone) 22%);
+  --accent-a1: color-mix(in oklab, var(--tone) 3%, transparent);
+  --accent-a2: color-mix(in oklab, var(--tone) 6%, transparent);
+  --accent-a3: color-mix(in oklab, var(--tone) 12%, transparent);
+  --accent-a4: color-mix(in oklab, var(--tone) 17%, transparent);
+  --accent-a5: color-mix(in oklab, var(--tone) 22%, transparent);
+  --accent-a6: color-mix(in oklab, var(--tone) 29%, transparent);
+  --accent-a7: color-mix(in oklab, var(--tone) 38%, transparent);
+  --accent-a8: color-mix(in oklab, var(--tone) 54%, transparent);
+  --accent-a9: var(--tone);
+  --accent-a10: var(--accent-10);
+  --accent-a11: var(--tone);
+  --accent-a12: var(--accent-12);
+  --accent-contrast: var(--p-page);
+  --accent-surface: color-mix(in oklab, var(--tone) 8%, transparent);
+  --accent-indicator: var(--tone);
+  --accent-track: var(--tone);
+}
+/* Gray controls carry text, so they need the ink instead of the muted color. */
+.radix-themes [data-accent-color='gray'] { --accent-9: var(--gray-5); --accent-10: var(--gray-6); --accent-contrast: var(--p-ink); --accent-12: var(--p-ink); --accent-a12: var(--p-ink); }
+
+::selection { background: var(--p-accent); color: var(--p-page); }
+.radix-themes ::selection { background: var(--p-accent); color: var(--p-page); }

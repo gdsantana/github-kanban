@@ -1,6 +1,13 @@
 # GitHub Kanban
 
-Aplicação estática Vue 3 + TypeScript + Vite + PrimeVue para visualizar issues de vários repositórios no mesmo quadro. Sem backend, OAuth, banco local ou acesso a código.
+Issues, pull requests e Kanban de todos os seus repositórios GitHub em uma página só. Aplicação estática em React + TypeScript + Vite com [Radix Themes](https://www.radix-ui.com/themes). Sem backend: o navegador fala direto com a API do GitHub.
+
+- **Quadro**: cinco colunas, arrastar e soltar ou menu “Mover para”. Soltar em In Review vincula um PR; soltar em Done faz o merge.
+- **Issues**: todas as issues dos seus repositórios, abertas ou fechadas, por data ou por projeto.
+- **Pull requests**: todos os PRs abertos, com CI, conflitos e revisão. Merge, rascunho, fechar e vincular issue.
+- **Projetos**: cada tela tem a sua seleção. Os PRs seguem a das issues até você desligar “Mesmos projetos das issues”.
+
+Atalhos: `1` `2` `3` trocam de tela, `/` filtra, `n` cria issue, `r` sincroniza.
 
 ## Executar
 
@@ -14,54 +21,88 @@ npm run build
 npm run preview
 ```
 
-O build está em `dist/`. Publique essa pasta em um host HTTPS como GitHub Pages ou Cloudflare Pages. `base: './'` permite subdiretórios. Rotas hash (`/#/` e `/#/kanban`) dispensam fallback SPA. Não há variáveis de ambiente ou credenciais no build.
-
-## Interface e licença
-
-PrimeVue está fixado em **4.5.5**, sob licença MIT, sem chave Community ou Commercial. O modo `unstyled` mantém os componentes integrados ao CSS da aplicação.
-
-O tema padrão é escuro, independente da preferência do sistema. As cores semânticas em `src/style.css` usam a paleta [GitHub Primer dark](https://github.com/primer/primitives): canvas `#0d1117`, superfícies `#151b23`, texto `#f0f6fc`, bordas `#3d444d`, azul `#4493f8` e ação verde `#238636`. Controles nativos também usam `color-scheme: dark`. Não há recursos remotos de tema.
-
-Novos repositórios recebem cores dessa paleta. Cores já personalizadas e preferências salvas são preservadas; a cor aparece no marcador e no fundo suave do card, mantendo o texto legível.
+Publique `dist/` em qualquer host HTTPS. `base: './'` e as rotas com hash permitem subdiretórios e dispensam fallback SPA. Não há variáveis de ambiente nem credenciais no build.
 
 ## Conectar
 
-Crie um [PAT fine-grained](https://github.com/settings/personal-access-tokens/new), selecione apenas os repositórios desejados e configure:
+Crie um PAT fine-grained pelo link da página inicial, que já preenche as permissões:
 
-- Metadata: Read
-- Issues: Read and write
-- Pull requests: Read
-- Contents, Administration, Actions e Workflows: sem acesso
+| Permissão | Acesso | Para quê |
+|---|---|---|
+| Issues | Read and write | Criar, mover, fechar e reabrir issues; criar as labels de status |
+| Pull requests | Read and write | Listar, fechar e vincular PRs |
+| Contents | Read and write | Fazer merge. Sem ela, todo o resto funciona |
+| Commit statuses | Read | Resultado do CI (opcional) |
 
-Issues: write concede acesso amplo a issues. Organizações podem exigir aprovação. Configure expiração. Tokens clássicos e parâmetros de URL não são aceitos.
+Contents: write também permite alterar código. O app só a usa para o merge; deixe-a de fora se não for fazer merge por aqui. Um PAT fine-grained cobre um único dono (sua conta ou uma organização).
 
-A sessão usa memória por padrão. Atualizar a página exige reinserir o PAT. “Lembrar neste navegador” grava o token em localStorage com consentimento explícito: XSS, dependências comprometidas e acesso ao perfil do navegador podem expô-lo. Desconectar limpa o PAT e o estado autenticado. As preferências são separadas por ID da conta, versionadas e podem ser apagadas em Repositórios e cores.
+## Dados neste navegador
 
-O token é enviado somente a `https://api.github.com` por Authorization. Não há analytics, fontes remotas, Markdown HTML ou persistência de respostas privadas. A CSP restringe conexões à API oficial. Configure também o header CSP do host se precisar de `frame-ancestors 'none'` (não é suportado por meta). Dependências fixadas no lockfile; execute `npm audit` nas atualizações.
+- **Só nesta sessão** (padrão): token e dados ficam na memória.
+- **Lembrar neste navegador**: o token vai para o localStorage e uma cópia das issues e PRs, inclusive de repositórios privados, para o IndexedDB. É isso que faz o app abrir na hora. XSS, uma dependência comprometida ou acesso ao perfil do navegador podem expor os dois.
+- Desconectar apaga token e dados. As preferências ficam, separadas por conta.
 
-## Workflow
+O token só é enviado a `https://api.github.com`. A CSP do build limita conexões a esse host e imagens aos avatares do GitHub. `frame-ancestors` não funciona em meta tag; configure-o no host se precisar.
 
-Crie manualmente `status:backlog`, `status:ready` e `status:in-progress` em cada repositório. O aplicativo avisa sobre labels ausentes e não as cria.
+## Regras do quadro
 
-- Issue aberta sem workflow: Backlog, inclusive se tiver outras labels.
-- Prioridade de labels conflitantes: In Progress, Ready, Backlog. O próximo movimento resolve o conflito.
-- Issue aberta com PR aberto oficialmente vinculado: In Review, incluindo draft.
-- Issue fechada com PR vinculado mergeado: Done.
-- Issue fechada sem merge identificado: lista de atenção, nunca Done silenciosamente.
-- Reabertura confirmada aplica workflow sem desfazer o merge histórico.
+| Coluna | Condição no GitHub |
+|---|---|
+| Backlog | Issue aberta com `status:backlog` ou sem label de status |
+| Ready, In Progress | Issue aberta com `status:ready` ou `status:in-progress` |
+| In Review | Issue aberta com um PR aberto vinculado, inclusive rascunho |
+| Done | Issue fechada com um PR vinculado que teve merge |
 
-Movimentos atualizam apenas labels de workflow e, quando necessário, reabrem a issue. Labels comuns são preservadas. Dados atuais são relidos antes da mutação; a UI só muda após confirmação da API. Há alternativa por select “Mover para”. Fechar manualmente uma issue sem merge a coloca na lista de atenção. Criação usa título e descrição em texto simples.
+Issues fechadas sem merge não entram em Done; o quadro mostra quantas e quais são. Se o repositório não tem as labels, o app oferece criá-las no primeiro movimento. Mover só mexe nas labels `status:*`.
 
-## API, cache e limitações
+Vínculos usam a associação oficial do GitHub, só entre itens do mesmo repositório. Um vínculo escrito na descrição do PR (`Closes #1`) só sai editando a descrição. O GitHub fecha as issues vinculadas apenas em merges para a branch padrão.
 
-Listas REST e vínculos GraphQL são paginados. PRs retornados no endpoint REST de issues são excluídos. O vínculo usa exclusivamente [`closedByPullRequestsReferences(includeClosedPrs: true)`](https://docs.github.com/en/graphql/reference/issues), incluindo relações entre repositórios fornecidas pelo GitHub. Menções casuais não são inferidas. Vínculos e labels completos são necessários: em caso de falha, o repositório recebe erro em vez de classificação potencialmente incorreta.
+## Integração com o GitHub
 
-Os dados ficam somente no estado reativo em memória. Filtros não refazem consultas; sincronização e mutações revalidam os repositórios selecionados. TanStack Query foi dispensado porque não há cache compartilhado entre telas. Para limitar rajadas, PRs são consultados sequencialmente por issue. Repositórios grandes podem carregar lentamente e consumir muitas consultas; não há polling automático. Um erro de repositório não impede os demais; 401 encerra a sessão. Rate limits exibem horário de reset quando disponível.
+Medições de dezembro de 2026 em uma conta com 45 repositórios, 68 issues e 113 PRs. “Antes” é a versão 1, sem contar o tempo de conexão, nos 15 repositórios com algum item.
 
-O GitHub não oferece comparação atômica de labels: uma alteração concorrente feita entre leitura e escrita ainda pode ser sobrescrita. Sincronize após alterações externas. Fechamento e vínculos são sempre determinados pelo GitHub, sem merge ou manipulação de PRs.
+| | Antes | Agora |
+|---|---|---|
+| Primeiras issues na tela | após cada repositório, em série | 0,9 s |
+| Carga completa | 34,5 s em 98 requests | 1,4 s em 10 requests |
+| Reabrir o app | carga completa | 0,13 s, com dados locais |
+| Mover, fechar, merge, vincular | request e nova carga completa | na hora |
+| Escolher projetos | nova carga completa | na hora, sem request |
 
-## Validação
+Alternativas avaliadas para carregar tudo:
 
-`npm test` cobre resolução de status, conflitos, transições bloqueadas, preservação de labels, paginação, exclusão de PRs, associação oficial, tratamento de rede, consentimento de armazenamento, logout e preferências por conta. `npm run build` inclui checagem TypeScript.
+| Estratégia | Tempo | Decisão |
+|---|---|---|
+| Uma query GraphQL com um alias por repositório | 4 a 6 s | O servidor resolve os aliases em série |
+| Uma query por repositório, em paralelo | 1,2 s, 15 requests | Cresce com o número de repositórios |
+| `search` GraphQL na conta toda, com vínculos | 0,9 a 1,1 s, 1 request por lista | **Usada** |
+| Lista de repositórios por GraphQL / REST | 2,5 a 3,5 s / 0,5 s | **REST** |
+| Webhooks | tempo real | Exigem um servidor |
 
-Não foi realizada validação autenticada contra uma conta real nem publicação em hospedagem: isso exige um PAT e repositórios de teste fornecidos pelo usuário. Testes locais de API usam respostas simuladas, sem credenciais reais.
+Como funciona:
+
+1. Com a sessão lembrada, a tela abre com a cópia local enquanto a sincronização roda.
+2. A carga completa busca em paralelo issues abertas, PRs abertos, as 100 issues fechadas mais recentes e os repositórios. CI, conflitos, métodos de merge e labels vêm depois, sem segurar as listas.
+3. Com a página visível, a cada minuto busca só o que mudou (`updated:>=`). A cada 15 minutos, ou em Sincronizar, refaz a carga completa, que também percebe itens apagados ou transferidos.
+4. Cada ação é uma camada sobre os dados confirmados: aparece no clique e some se o GitHub recusar, sem afetar as outras. Cada uma é um request; trocar de etapa usa dois ou três, com a label nova primeiro, para a issue nunca ficar sem etapa. Ações no mesmo item são enviadas em ordem.
+5. O merge envia o commit que você viu (`expectedHeadOid`). Se a branch mudou, o app pede nova confirmação ou o GitHub recusa.
+
+Limites: a busca do GitHub devolve no máximo 1000 resultados por lista e leva alguns segundos para indexar mudanças feitas fora do app. Issues fechadas mais antigas vêm em “Buscar mais antigas”.
+
+## Tema
+
+As cores e a cena são do tema Aurora Fjord de [gdsantana.dev](https://gdsantana.dev). A paleta fica no começo de `src/styles/theme.css`, que monta as escalas do Radix a partir dela; as cores dos projetos ficam em `src/theme/tones.ts`. A cor `danger` foi acrescentada, porque o portfólio não tem uma.
+
+## Código
+
+```text
+src/domain/   regras do quadro, sem rede nem UI
+src/github/   transporte, consultas e mutações
+src/store/    dados, ações otimistas, sincronização, sessão, preferências e cache
+src/theme/    cores dos projetos e cena ASCII
+src/ui/       páginas e componentes
+```
+
+Os testes usam respostas simuladas. As leituras foram conferidas com dados reais; as mutações foram validadas contra o schema do GitHub, com IDs inexistentes, e no navegador com respostas simuladas.
+
+Fontes JetBrains Mono e Liberation Mono e cenas de [ascii.rest](https://ascii.rest): licenças em `public/licenses/`.
