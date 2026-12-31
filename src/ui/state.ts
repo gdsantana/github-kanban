@@ -1,3 +1,4 @@
+import type { RunKind } from '../agents/protocol'
 import type { WorkflowLabel } from '../domain/model'
 import { missingLabels, moveIssue, workspace } from '../store/workspace'
 import { planMove, type Status } from '../domain/kanban'
@@ -14,6 +15,8 @@ export type Dialog =
   | { type: 'labels'; issueId: string; target: WorkflowLabel }
   | { type: 'new-issue'; draft?: { repoId: string; title: string; body: string } }
   | { type: 'unlinked'; issueIds: string[] }
+  | { type: 'start-agent'; kind: RunKind; itemId: string }
+  | { type: 'agent-output'; runId: string }
 
 export type IssueFilter = 'open' | 'closed' | 'unlinked'
 export const ui = createStore<{ dialog: Dialog | null; route: string; issueFilter: IssueFilter; grouped: boolean }>({ dialog: null, route: location.hash.slice(1) || '/', issueFilter: 'open', grouped: false })

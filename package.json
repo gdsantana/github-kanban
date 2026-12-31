@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "vite",
+    "bridge": "node bridge/main.ts",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
     "preview": "vite preview"

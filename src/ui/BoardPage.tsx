@@ -8,7 +8,7 @@ import { useStore } from '../store/createStore'
 import { includes, preferences, repoColor } from '../store/preferences'
 import { loadMoreClosed, workspace } from '../store/workspace'
 import { byUpdate, matchesText, plural } from './format'
-import { IssueMenu, Labels, LinkedPull, RepoName } from './items'
+import { IssueMenu, Labels, LinkedPull, RepoName, RunLink } from './items'
 import { ProjectsButton } from './ProjectList'
 import { openDialog, requestMove } from './state'
 
@@ -25,6 +25,7 @@ export const IssueCard = memo(function IssueCard({ issue, overlay }: { issue: Is
       <div className="card-top"><RepoName repo={issue.repo} />{issue.draft ? <span className="muted">Criando…</span> : <><span className="muted">#{issue.number}</span><IssueMenu issue={issue} /></>}</div>
       <h3>{issue.draft ? issue.title : <a href={issue.url} target="_blank" rel="noopener noreferrer" draggable={false}>{issue.title}</a>}</h3>
       {(conflicting || issue.pulls.length > 0 || issue.labels.some(label => !isWorkflowLabel(label.name))) && <div className="tags">{conflicting && <Tooltip content="A issue tem mais de uma label de status. Mova-a para deixar só uma."><Badge size="1" color="amber" tabIndex={0}>Labels conflitantes</Badge></Tooltip>}{issue.pulls.map(pull => <LinkedPull key={pull.id} pull={pull} />)}<Labels labels={issue.labels} /></div>}
+      <RunLink kind="develop" item={issue} />
     </article>
   )
 })

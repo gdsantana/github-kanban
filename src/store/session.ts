@@ -2,7 +2,7 @@ import { fetchViewer } from '../github/api'
 import { GitHubError, setToken } from '../github/client'
 import { clearSnapshots } from './cache'
 import { createStore } from './createStore'
-import { readJSON, readStorage, writeStorage } from './storage'
+import { bridgeTokenKey, readJSON, readStorage, writeStorage } from './storage'
 
 export interface Account { id: number; login: string; avatarUrl: string }
 export const session = createStore<{ account: Account | null; remembered: boolean; message: string }>({ account: null, remembered: false, message: '' })
@@ -28,6 +28,8 @@ export async function connect(token: string, remember: boolean) {
   if (!/^github_pat_[A-Za-z0-9_]+$/.test(token)) throw new Error('Informe um token fine-grained. Ele começa com github_pat_.')
   const current = ++attempt, account = await fetchViewer(token)
   if (current !== attempt) return
+  // The code of the bridge belongs to the remembered session that this one replaces.
+  if (!remember || savedAccount()?.id !== account.id) writeStorage(bridgeTokenKey, null)
   save(remember ? token : null, remember ? account : null)
   setToken(token)
   session.set({ account, remembered: remember, message: '' })
@@ -42,7 +44,7 @@ function forget(message = '') {
 export function disconnect(message = '') {
   forget(message)
   void clearSnapshots()
-  save(null, null)
+  try { writeStorage(bridgeTokenKey, null) } finally { save(null, null) }
 }
 
 function savedAccount(): Account | null {

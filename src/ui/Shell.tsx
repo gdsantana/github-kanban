@@ -1,5 +1,6 @@
 import { Avatar, Button, Callout, DropdownMenu, IconButton, TabNav, Tooltip } from '@radix-ui/themes'
 import { ExclamationTriangleIcon, ExitIcon, PlusIcon, ReloadIcon } from '@radix-ui/react-icons'
+import { forgetBridge } from '../store/agents'
 import { useStore } from '../store/createStore'
 import { preferences } from '../store/preferences'
 import { disconnect, session } from '../store/session'
@@ -8,7 +9,7 @@ import { timeAgo } from './format'
 import { BrandMark } from './icons'
 import { openDialog, useUI } from './state'
 
-export const routes = [{ path: '/kanban', name: 'Quadro' }, { path: '/issues', name: 'Issues' }, { path: '/pulls', name: 'Pull requests' }]
+export const routes = [{ path: '/kanban', name: 'Quadro' }, { path: '/issues', name: 'Issues' }, { path: '/pulls', name: 'Pull requests' }, { path: '/agents', name: 'Agentes' }]
 
 function SyncButton() {
   const syncing = useStore(workspace, state => state.syncing), syncedAt = useStore(workspace, state => state.syncedAt)
@@ -25,7 +26,7 @@ function AccountMenu() {
         <DropdownMenu.Label>@{account.login}</DropdownMenu.Label>
         <DropdownMenu.Item asChild><a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener noreferrer">Gerenciar tokens no GitHub</a></DropdownMenu.Item>
         <DropdownMenu.Separator />
-        <DropdownMenu.Item color="red" onSelect={() => { resetWorkspace(); disconnect() }}>Desconectar e apagar dados<ExitIcon className="menu-end" /></DropdownMenu.Item>
+        <DropdownMenu.Item color="red" onSelect={() => { resetWorkspace(); forgetBridge(); disconnect() }}>Desconectar e apagar dados<ExitIcon className="menu-end" /></DropdownMenu.Item>
       </DropdownMenu.Content>
     </DropdownMenu.Root>
   )

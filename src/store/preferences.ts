@@ -1,3 +1,4 @@
+import { instructionLimit, linkAgents, type LinkSettings } from '../agents/links'
 import { tones } from '../theme/tones'
 import { createStore } from './createStore'
 import { readJSON, writeStorage } from './storage'
@@ -5,9 +6,9 @@ import { readJSON, writeStorage } from './storage'
 /** `all` also takes in repositories created later; `except` holds the ones that differ from the base. */
 export interface Scope { base: 'all' | 'none'; except: string[] }
 export type View = 'board' | 'issues' | 'pulls'
-export interface Preferences { version: 2; board: Scope; issues: Scope; /** null follows the issues. */ pulls: Scope | null; /** Chosen by hand. */ colors: Record<string, string>; /** Position in the project colors, given on first sight so that it stays the same. */ tones: Record<string, number>; boardRepo: string }
+export interface Preferences { version: 2; board: Scope; issues: Scope; /** null follows the issues. */ pulls: Scope | null; /** Chosen by hand. */ colors: Record<string, string>; /** Position in the project colors, given on first sight so that it stays the same. */ tones: Record<string, number>; boardRepo: string; links: LinkSettings }
 
-const defaults: Preferences = { version: 2, board: { base: 'all', except: [] }, issues: { base: 'all', except: [] }, pulls: null, colors: {}, tones: {}, boardRepo: 'all' }
+const defaults: Preferences = { version: 2, board: { base: 'all', except: [] }, issues: { base: 'all', except: [] }, pulls: null, colors: {}, tones: {}, boardRepo: 'all', links: { agent: 'claude', develop: '', review: '' } }
 export const preferences = createStore<Preferences & { error: string }>({ ...defaults, error: '' })
 
 export const includes = (scope: Scope, repo: string) => (scope.base === 'all') !== scope.except.includes(repo)
@@ -34,6 +35,12 @@ function readScope(value: unknown, fallback: Scope): Scope {
 }
 const readColors = (value: unknown) => Object.fromEntries(Object.entries(isRecord(value) ? value : {}).filter((entry): entry is [string, string] => typeof entry[1] === 'string' && /^#[0-9a-f]{6}$/i.test(entry[1])))
 
+function readLinks(value: unknown): LinkSettings {
+  if (!isRecord(value)) return defaults.links
+  const text = (field: unknown) => typeof field === 'string' ? field.slice(0, instructionLimit) : ''
+  return { agent: linkAgents.find(agent => agent === value.agent) ?? defaults.links.agent, develop: text(value.develop), review: text(value.review) }
+}
+
 /** Version 1 stored a color for every repository; these are the ones it picked by itself. */
 const v1Palette = ['#3fb950', '#ab7df8', '#db6d28', '#4493f8', '#db61a2', '#d29922']
 
@@ -46,6 +53,7 @@ export function parsePreferences(saved: unknown, v1: unknown): Preferences {
     colors: readColors(saved.colors),
     tones: Object.fromEntries(Object.entries(isRecord(saved.tones) ? saved.tones : {}).filter((entry): entry is [string, number] => Number.isInteger(entry[1]) && (entry[1] as number) >= 0)),
     boardRepo: typeof saved.boardRepo === 'string' ? saved.boardRepo : 'all',
+    links: readLinks(saved.links),
   }
   if (!isRecord(v1) || v1.version !== 1) return defaults
   const selected = repoNames(v1.selected)

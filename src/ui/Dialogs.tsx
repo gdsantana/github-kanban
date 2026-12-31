@@ -7,6 +7,7 @@ import { useStore } from '../store/createStore'
 import { includes, preferences } from '../store/preferences'
 import { createIssue, createLabels, linkPull, markReadyAndMerge, mergePull, missingLabels, moveIssue, reopenIssue, workspace } from '../store/workspace'
 import { byUpdate, matchesText } from './format'
+import { AgentOutput, StartAgent } from './AgentDialogs'
 import { IssueIcon, PullIcon } from './icons'
 import { ChecksBadge, LinkedPull, LinkToggle, RepoName, useChecks } from './items'
 import { closeDialog, openDialog, openMerge, ui, useUI, type Dialog as DialogState } from './state'
@@ -158,6 +159,11 @@ function Content({ dialog }: { dialog: DialogState }) {
   const data = useStore(workspace, state => state.data)
   if (dialog.type === 'new-issue') return <NewIssueDialog draft={dialog.draft} />
   if (dialog.type === 'unlinked') return <UnlinkedDialog issues={dialog.issueIds.flatMap(id => data.issues[id] ?? []).filter(issue => issue.state === 'OPEN' || resolveStatus(issue) === 'exception')} />
+  if (dialog.type === 'agent-output') return <AgentOutput runId={dialog.runId} />
+  if (dialog.type === 'start-agent') {
+    const item = dialog.kind === 'develop' ? data.issues[dialog.itemId] : data.pulls[dialog.itemId]
+    return item ? <StartAgent dialog={dialog} item={item} /> : <Gone />
+  }
   if (dialog.type === 'merge' || dialog.type === 'link-pull') {
     const pull = data.pulls[dialog.pullId]
     if (!pull) return <Gone />
@@ -172,5 +178,5 @@ const Gone = () => <><Dialog.Title>Item indisponível</Dialog.Title><Dialog.Desc
 
 export function Dialogs() {
   const dialog = useUI(state => state.dialog)
-  return <Dialog.Root open={dialog !== null} onOpenChange={open => { if (!open) closeDialog() }}><Dialog.Content maxWidth="520px" size="3">{dialog && <Content dialog={dialog} />}</Dialog.Content></Dialog.Root>
+  return <Dialog.Root open={dialog !== null} onOpenChange={open => { if (!open) closeDialog() }}><Dialog.Content maxWidth={dialog?.type === 'agent-output' ? '960px' : '520px'} size="3">{dialog && <Content dialog={dialog} />}</Dialog.Content></Dialog.Root>
 }

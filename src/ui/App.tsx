@@ -1,9 +1,11 @@
 import { useEffect, useLayoutEffect } from 'react'
 import { Theme } from '@radix-ui/themes'
+import { startAgents } from '../store/agents'
 import { useStore } from '../store/createStore'
 import { loadPreferences } from '../store/preferences'
 import { followOtherTabs, session } from '../store/session'
 import { startWorkspace, sync } from '../store/workspace'
+import { AgentsPage } from './AgentsPage'
 import { BoardPage } from './BoardPage'
 import { Dialogs } from './Dialogs'
 import { HomePage } from './HomePage'
@@ -25,9 +27,10 @@ function onKey(event: KeyboardEvent) {
 function Workspace({ accountId }: { accountId: number }) {
   const route = useUI(state => state.route)
   useLayoutEffect(() => { loadPreferences(accountId); const stop = startWorkspace(accountId); return () => { stop(); closeDialog() } }, [accountId])
+  useEffect(startAgents, [accountId])
   useEffect(() => { document.addEventListener('keydown', onKey); return () => document.removeEventListener('keydown', onKey) }, [])
   useEffect(() => { if (!routes.some(({ path }) => path === route)) location.replace('#/kanban') }, [route])
-  return <><Shell>{route === '/issues' ? <IssuesPage /> : route === '/pulls' ? <PullsPage /> : <BoardPage />}</Shell><Dialogs /></>
+  return <><Shell>{route === '/issues' ? <IssuesPage /> : route === '/pulls' ? <PullsPage /> : route === '/agents' ? <AgentsPage /> : <BoardPage />}</Shell><Dialogs /></>
 }
 
 export function App() {

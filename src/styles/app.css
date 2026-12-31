@@ -118,6 +118,17 @@ main:focus { outline: none; }
 .projects input[type='color']::-webkit-color-swatch { border: 0; border-radius: 3px; }
 .rt-PopoverContent .projects ul { max-height: min(420px, 50vh); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--p-rule) transparent; }
 
+/* Agents */
+.run-link { display: inline-flex; padding: 0; border: 0; background: none; cursor: pointer; }
+.card > .run-link { margin-top: 8px; }
+.agents-page .text-button { text-align: left; }
+.agents-page { height: 100%; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--p-rule) transparent; }
+.agents-connect { display: grid; gap: 16px; max-width: 640px; padding: 28px 20px; line-height: 1.6; }
+.agents-connect form { display: flex; gap: 8px; }
+.agents-connect form > .rt-TextFieldRoot { flex: 1; }
+.agent-command { display: block; padding: 10px 12px; overflow-x: auto; border: 1px solid var(--p-rule); border-radius: 4px; background: var(--p-inset); font: 13px/1.5 'JetBrains Mono', ui-monospace, monospace; }
+.agent-output { height: min(52vh, 560px); margin: 16px 0; padding: 12px; overflow: auto; border: 1px solid var(--p-rule); border-radius: 4px; background: var(--p-inset); font: 12px/1.45 'JetBrains Mono', ui-monospace, monospace; }
+
 /* Dialogs and notices */
 .pick-list { max-height: 320px; margin-top: 12px; overflow-y: auto; border: 1px solid var(--p-rule); border-radius: 4px; background: var(--p-inset); font-size: 13px; }
 .pick-list li { display: flex; align-items: center; gap: 10px; padding: 9px 12px; }

@@ -6,8 +6,9 @@ Issues, pull requests e Kanban de todos os seus repositórios GitHub em uma pág
 - **Issues**: todas as issues dos seus repositórios, abertas ou fechadas, por data ou por projeto.
 - **Pull requests**: todos os PRs abertos, com CI, conflitos e revisão. Merge, rascunho, fechar e vincular issue.
 - **Projetos**: cada tela tem a sua seleção. Os PRs seguem a das issues até você desligar “Mesmos projetos das issues”.
+- **Agentes** (experimental): inicia o Claude Code, o Codex ou o OpenCode em um dos seus computadores para desenvolver uma issue ou revisar um PR. Veja [docs/agentes.md](docs/agentes.md).
 
-Atalhos: `1` `2` `3` trocam de tela, `/` filtra, `n` cria issue, `r` sincroniza.
+Atalhos: `1` `2` `3` `4` trocam de tela, `/` filtra, `n` cria issue, `r` sincroniza.
 
 ## Executar
 
@@ -46,9 +47,10 @@ Contents: write também permite alterar código. O app só a usa para o merge; d
 
 - **Só nesta sessão** (padrão): token e dados ficam na memória.
 - **Lembrar neste navegador**: o token vai para o localStorage e uma cópia das issues e PRs, inclusive de repositórios privados, para o IndexedDB. É isso que faz o app abrir na hora. XSS, uma dependência comprometida ou acesso ao perfil do navegador podem expor os dois.
-- Desconectar apaga token e dados. As preferências ficam, separadas por conta.
+- O código de conexão do bridge de agentes segue a mesma escolha: só é salvo se a sessão for lembrada, e sair da conta o apaga.
+- Desconectar apaga token, código e dados. As preferências ficam, separadas por conta.
 
-O token só é enviado a `https://api.github.com`. A CSP do build limita conexões a esse host e imagens aos avatares do GitHub. `frame-ancestors` não funciona em meta tag; configure-o no host se precisar.
+O token só é enviado a `https://api.github.com`. A CSP do build limita conexões a esse host e ao bridge de agentes em `127.0.0.1`, que não recebe o token, e imagens aos avatares do GitHub. `frame-ancestors` não funciona em meta tag; configure-o no host se precisar.
 
 ## Regras do quadro
 
@@ -102,6 +104,8 @@ As cores e a cena são do tema Aurora Fjord de [gdsantana.dev](https://gdsantana
 ## Código
 
 ```text
+bridge/       programa local que inicia agentes pelo hc
+src/agents/   mensagens entre o dashboard e o bridge
 src/domain/   regras do quadro, sem rede nem UI
 src/github/   transporte, consultas e mutações
 src/store/    dados, ações otimistas, sincronização, sessão, preferências e cache

@@ -218,6 +218,11 @@ export async function closePull(pull: Pull) {
 export function reopenPull(pull: Pull) {
   return act([pull.id], data => patchPull(data, pull.id, { state: 'OPEN', updatedAt: now() }), async () => storePull(await api.reopenPull(pull.id)), `O PR #${pull.number} continua fechado.`)
 }
+export async function reviewPull(pull: Pull, body: string, commit: string) {
+  const ok = await act([pull.id], data => data, async () => storePull(await api.addReview(pull.id, body, commit)), `A revisão do PR #${pull.number} não foi publicada.`)
+  if (ok) notify('success', `Revisão publicada como comentário no PR #${pull.number}.`)
+  return ok
+}
 export function setDraft(pull: Pull, isDraft: boolean) {
   return act([pull.id], data => patchPull(data, pull.id, { isDraft }), async () => storePull(await (isDraft ? api.markDraft : api.markReady)(pull.id)), `O PR #${pull.number} não mudou.`)
 }

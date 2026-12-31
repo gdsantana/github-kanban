@@ -8,7 +8,7 @@ import { includes, preferences, scopeOf, type View } from '../store/preferences'
 import { closeIssue, loadMoreClosed, reopenIssue, workspace } from '../store/workspace'
 import { byUpdate, matchesText, plural, timeAgo } from './format'
 import { IssueIcon, PullIcon } from './icons'
-import { ChecksBadge, IssueMenu, Labels, LinkedPull, PullMenu, RepoName, useChecks } from './items'
+import { ChecksBadge, IssueMenu, Labels, LinkedPull, PullMenu, RepoName, RunLink, useChecks } from './items'
 import { ProjectList, ProjectsButton } from './ProjectList'
 import { openMerge, ui, useUI, type IssueFilter } from './state'
 
@@ -60,6 +60,7 @@ function IssueRow({ issue }: { issue: Issue }) {
         <div className="row-meta"><RepoName repo={issue.repo} />{issue.draft ? <span>Criando…</span> : <><span>#{issue.number}</span><span>{issue.author?.login ?? 'ghost'}</span><time dateTime={issue.updatedAt} title={new Date(issue.updatedAt).toLocaleString()}>{timeAgo(issue.updatedAt)}</time></>}{issue.comments > 0 && <span className="comments"><ChatBubbleIcon />{issue.comments}<span className="sr-only"> comentários</span></span>}</div>
       </div>
       {!issue.draft && <div className="row-end">
+        <RunLink kind="develop" item={issue} />
         {issue.pulls.map(pull => <LinkedPull key={pull.id} pull={pull} />)}
         {status !== 'exception' && status !== 'backlog' && <Badge color={status === 'done' ? 'violet' : status === 'in-review' ? 'green' : status === 'ready' ? 'sky' : 'amber'}>{titles[status]}</Badge>}
         {issue.state === 'OPEN' ? <Tooltip content="Fechar como concluída"><IconButton size="1" variant="soft" color="gray" aria-label={`Fechar issue #${issue.number}`} onClick={() => void closeIssue(issue, 'COMPLETED')}><CheckIcon /></IconButton></Tooltip> : <Tooltip content="Reabrir"><IconButton size="1" variant="soft" color="gray" aria-label={`Reabrir issue #${issue.number}`} onClick={() => void reopenIssue(issue)}><ResetIcon /></IconButton></Tooltip>}
@@ -94,6 +95,7 @@ function PullRow({ pull }: { pull: Pull }) {
       </div>
       <div className="row-end">
         {pull.issues.map(issue => <a key={issue.id} className="linked" href={issue.url} target="_blank" rel="noopener noreferrer" title={issue.title}><IssueIcon state={issue.state} />#{issue.number}</a>)}
+        <RunLink kind="review" item={pull} />
         {pull.isDraft && <Badge color="gray">Rascunho</Badge>}
         {review && <Badge color={review[0]}>{review[1]}</Badge>}
         <ChecksBadge checks={checks} />

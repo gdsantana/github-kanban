@@ -1,3 +1,5 @@
+/** The code of the agents bridge, which ends with the session. */
+export const bridgeTokenKey = 'github-kanban:v2:bridge-token'
 export function readStorage(key: string) { try { return localStorage.getItem(key) } catch { return null } }
 export function readJSON(key: string): unknown { try { return JSON.parse(readStorage(key) ?? 'null') } catch { return null } }
 export function writeStorage(key: string, value: string | null) {

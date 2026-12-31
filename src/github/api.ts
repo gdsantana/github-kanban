@@ -142,6 +142,11 @@ export async function mergePull(pull: Pull, method: MergeMethod) {
   const data = await mutate<{ mergePullRequest: { pullRequest: RawPull } }>(`mutation($id:ID!,$method:PullRequestMergeMethod!,$head:GitObjectID!){mergePullRequest(input:{pullRequestId:$id,mergeMethod:$method,expectedHeadOid:$head}){pullRequest{${pullFields}}}}`, { id: pull.id, method, head: pull.headOid })
   return parsePull(data.mergePullRequest.pullRequest)
 }
+/** A comment, never an approval, tied to the commit that was read even if the branch moved on. */
+export async function addReview(id: string, body: string, commit: string) {
+  const data = await mutate<{ addPullRequestReview: { pullRequestReview: { pullRequest: RawPull } } }>(`mutation($id:ID!,$body:String!,$commit:GitObjectID!){addPullRequestReview(input:{pullRequestId:$id,event:COMMENT,body:$body,commitOID:$commit}){pullRequestReview{pullRequest{${pullFields}}}}}`, { id, body, commit })
+  return parsePull(data.addPullRequestReview.pullRequestReview.pullRequest)
+}
 const pullMutation = (name: string) => async (id: string) => {
   const data = await mutate<{ result: { pullRequest: RawPull } }>(`mutation($id:ID!){result:${name}(input:{pullRequestId:$id}){pullRequest{${pullFields}}}}`, { id })
   return parsePull(data.result.pullRequest)
