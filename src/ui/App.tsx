@@ -9,6 +9,7 @@ import { Dialogs } from './Dialogs'
 import { HomePage } from './HomePage'
 import { IssuesPage, PullsPage } from './ListPages'
 import { Shell, routes } from './Shell'
+import { SummaryPage } from './SummaryPage'
 import { closeDialog, openDialog, ui, useUI } from './state'
 import { Toasts } from './Toasts'
 
@@ -27,7 +28,7 @@ function Workspace({ accountId }: { accountId: number }) {
   useLayoutEffect(() => { loadPreferences(accountId); const stop = startWorkspace(accountId); return () => { stop(); closeDialog() } }, [accountId])
   useEffect(() => { document.addEventListener('keydown', onKey); return () => document.removeEventListener('keydown', onKey) }, [])
   useEffect(() => { if (!routes.some(({ path }) => path === route)) location.replace('#/kanban') }, [route])
-  return <><Shell>{route === '/issues' ? <IssuesPage /> : route === '/pulls' ? <PullsPage /> : <BoardPage />}</Shell><Dialogs /></>
+  return <><Shell>{route === '/issues' ? <IssuesPage /> : route === '/pulls' ? <PullsPage /> : route === '/resumo' ? <SummaryPage /> : <BoardPage />}</Shell><Dialogs /></>
 }
 
 export function App() {

@@ -16,7 +16,7 @@ export type Dialog =
   | { type: 'unlinked'; issueIds: string[] }
 
 export type IssueFilter = 'open' | 'closed' | 'unlinked'
-export const ui = createStore<{ dialog: Dialog | null; route: string; issueFilter: IssueFilter; grouped: boolean }>({ dialog: null, route: location.hash.slice(1) || '/', issueFilter: 'open', grouped: false })
+export const ui = createStore<{ dialog: Dialog | null; route: string; issueFilter: IssueFilter; grouped: boolean; summaryRepo: string }>({ dialog: null, route: location.hash.slice(1) || '/', issueFilter: 'open', grouped: false, summaryRepo: 'all' })
 window.addEventListener('hashchange', () => ui.set({ route: location.hash.slice(1) || '/' }))
 
 export const openDialog = (dialog: Dialog) => ui.set({ dialog })

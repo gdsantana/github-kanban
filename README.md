@@ -5,9 +5,22 @@ Issues, pull requests e Kanban de todos os seus repositórios GitHub em uma pág
 - **Quadro**: cinco colunas, arrastar e soltar ou menu “Mover para”. Soltar em In Review vincula um PR; soltar em Done faz o merge.
 - **Issues**: todas as issues dos seus repositórios, abertas ou fechadas, por data ou por projeto.
 - **Pull requests**: todos os PRs abertos, com CI, conflitos e revisão. Merge, rascunho, fechar e vincular issue.
+- **Resumo**: projetos, PRs e cards em uma tela só, para celular e tablet. Os PRs vêm separados em “Precisam de atenção”, “Prontos para merge” e “Aguardando”; tocar em um projeto filtra tudo.
 - **Projetos**: cada tela tem a sua seleção. Os PRs seguem a das issues até você desligar “Mesmos projetos das issues”.
 
-Atalhos: `1` `2` `3` trocam de tela, `/` filtra, `n` cria issue, `r` sincroniza.
+Atalhos: `1` `2` `3` `4` trocam de tela, `/` filtra, `n` cria issue, `r` sincroniza.
+
+## Celular e tablet
+
+| Largura | Navegação | Quadro |
+|---|---|---|
+| Até 720px | Barra inferior | Uma etapa por vez, com a barra de etapas |
+| 721 a 1080px | Abas no topo | Várias colunas lado a lado, com a barra de etapas |
+| Acima de 1080px | Abas no topo | As cinco colunas |
+
+A barra de etapas mostra as contagens, leva até a coluna e recebe cards arrastados: segure o card e solte na etapa. O menu do card faz o mesmo sem arrastar. Em telas de toque, o que o mouse vê em tooltips (branch de destino, título dos itens vinculados, ajuda das colunas, última sincronização) aparece na tela. Em um computador, a aba Resumo fica oculta, mas `4` e `#/resumo` a abrem.
+
+As larguras ficam em `src/ui/media.ts` e no fim de `src/styles/app.css`; mude nos dois.
 
 ## Executar
 
