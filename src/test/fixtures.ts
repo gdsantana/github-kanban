@@ -1,0 +1,5 @@
+import type { Issue, Pull, Repo } from '../domain/model'
+
+export const issue = (change: Partial<Issue> = {}): Issue => ({ id: 'I_1', repo: 'me/app', number: 1, title: 'Acesso via VPN', url: 'https://github.com/me/app/issues/1', state: 'OPEN', stateReason: null, createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z', author: { login: 'me', avatarUrl: '' }, labels: [], comments: 0, pulls: [], ...change })
+export const pull = (change: Partial<Pull> = {}): Pull => ({ id: 'PR_1', repo: 'me/app', number: 10, title: 'Abre a VPN', url: 'https://github.com/me/app/pull/10', state: 'OPEN', isDraft: false, mergedAt: null, createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z', author: { login: 'me', avatarUrl: '' }, labels: [], comments: 0, base: 'main', head: 'vpn', headOid: 'abc', additions: 1, deletions: 1, review: null, issues: [], ...change })
+export const repo = (change: Partial<Repo> = {}): Repo => ({ id: 'R_1', name: 'me/app', url: 'https://github.com/me/app', isPrivate: false, defaultBranch: 'main', hasIssues: true, canPush: true, ...change })

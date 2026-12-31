@@ -1,0 +1,52 @@
+{
+  "name": "github-kanban",
+  "bucket": "github-kanban",
+  "preset": "react",
+  "env": "production",
+  "prefix": "20261231002745",
+  "rotate-prefix": true,
+  "not-first-run": true,
+  "environments": [
+    {
+      "id": 1863,
+      "name": "Production",
+      "policy": "single_version"
+    }
+  ],
+  "deployments": [
+    {
+      "id": 3237,
+      "name": "github-kanban",
+      "policy": "single_version",
+      "release": {
+        "id": "AEBXUT94",
+        "state": "ready",
+        "activated": true
+      }
+    }
+  ],
+  "workloads": [
+    {
+      "id": 1798689179,
+      "name": "github-kanban",
+      "url": "https://guilherme-santana-guilherme-santana-rhxjxoiq.azion.run",
+      "workload_domain_url": "https://wbsmfu6ba4a.zone.azionedge.net"
+    }
+  ],
+  "applications": [
+    {
+      "id": 1798685948,
+      "name": "github-kanban",
+      "version-id": "ASR4GHBU",
+      "version-state": "ready"
+    }
+  ],
+  "connectors": [
+    {
+      "id": 246691,
+      "name": "github-kanban",
+      "version-id": "AFRFVHJF",
+      "version-state": "ready"
+    }
+  ]
+}
